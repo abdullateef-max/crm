@@ -8,18 +8,19 @@ if not TELEGRAM_BOT_TOKEN:
 TELEGRAM_API_URL = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}"
 
 
-def parse_message(payload: dict) -> tuple[int, str] | tuple[None, None]:
+def parse_message(payload: dict) -> tuple[int, str, str] | tuple[None, None, None]:
     """
-    Parses the chat ID and message text from a Telegram webhook payload.
+    Parses the chat ID, message text, and user's first name from a Telegram webhook payload.
     """
     try:
         chat_id = payload["message"]["chat"]["id"]
         text = payload["message"]["text"]
-        print(f"Parsed message from chat_id {chat_id}: '{text}'")
-        return chat_id, text
+        first_name = payload["message"]["chat"].get("first_name", "N/A")
+        print(f"Parsed message from {first_name} (chat_id {chat_id}): '{text}'")
+        return chat_id, text, first_name
     except KeyError:
         print(f"Could not parse Telegram message from payload: {payload}")
-        return None, None
+        return None, None, None
 
 
 def send_message(chat_id: int, text: str) -> bool:
